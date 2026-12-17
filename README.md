@@ -10,9 +10,6 @@ Part of the [Orbit framework](https://github.com/galaxy-orbit/packages) — a Ne
 ```bash
 bun add @galaxy-stack/orbit-auth
 ```
-
-# @galaxy-stack/orbit-auth
-
 ## Mô tả
 Module xác thực cho Orbit với JWT support sử dụng thư viện `jose` và password hashing với Bun native API.
 

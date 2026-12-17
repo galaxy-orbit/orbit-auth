@@ -1,4 +1,5 @@
 import 'reflect-metadata';
+import { createParamDecorator } from '@galaxy-stack/orbit-core';
 import { PUBLIC_METADATA, ROLES_METADATA } from '../guards/auth.guard';
 
 export function Public(): MethodDecorator & ClassDecorator {
@@ -23,13 +24,23 @@ export function Roles(...roles: string[]): MethodDecorator & ClassDecorator {
   };
 }
 
-export function CurrentUser(): ParameterDecorator {
-  return (target, propertyKey, parameterIndex) => {
-    const existingParams: Map<number, string> = 
-      Reflect.getMetadata('auth:currentUser', target, propertyKey!) || new Map();
-    existingParams.set(parameterIndex, 'user');
-    Reflect.defineMetadata('auth:currentUser', existingParams, target, propertyKey!);
-  };
-}
-
+/** Kept for backwards compatibility; CurrentUser now uses createParamDecorator metadata. */
 export const CURRENT_USER_METADATA = 'auth:currentUser';
+
+/**
+ * Injects the authenticated user (or a property of it: @CurrentUser('id')).
+ * Implemented with the core param-decorator factory so the Orbit pipeline
+ * resolves it like any built-in parameter decorator.
+ */
+export const CurrentUser: (data?: string) => ParameterDecorator = createParamDecorator(
+  (data: unknown, ctx: any) => {
+    const request = typeof ctx?.switchToHttp === 'function'
+      ? ctx.switchToHttp().getRequest()
+      : typeof ctx?.getRequest === 'function'
+        ? ctx.getRequest()
+        : ctx;
+    const user = request?.user;
+    if (data === undefined || data === null) return user;
+    return typeof data === 'string' ? user?.[data] : user;
+  }
+);

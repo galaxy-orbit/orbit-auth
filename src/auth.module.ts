@@ -2,7 +2,7 @@ import type { DynamicModule } from '@galaxy-stack/orbit-core';
 import type { JwtModuleOptions, PasswordHashOptions } from './interfaces/auth.interface';
 import { JwtService, JWT_SERVICE, JWT_OPTIONS } from './services/jwt.service';
 import { PasswordService, PASSWORD_SERVICE } from './services/password.service';
-import { AuthGuard, AUTH_GUARD, type AuthGuardOptions } from './guards/auth.guard';
+import { AuthGuard, AUTH_GUARD, JwtAuthGuard, type AuthGuardOptions } from './guards/auth.guard';
 
 export interface AuthModuleOptions {
   jwt?: JwtModuleOptions;
@@ -115,6 +115,13 @@ export class AuthModule {
           provide: AuthGuard,
           useExisting: AUTH_GUARD,
         },
+        {
+          provide: JwtAuthGuard,
+          useFactory: (opts: AuthModuleOptions, jwtService: JwtService) => {
+            return new JwtAuthGuard({ jwtService, ...opts.guard });
+          },
+          inject: [AUTH_MODULE_OPTIONS, JWT_SERVICE],
+        },
       ],
       exports: [
         AUTH_MODULE_OPTIONS,
@@ -124,6 +131,7 @@ export class AuthModule {
         PasswordService, 
         AUTH_GUARD, 
         AuthGuard,
+        JwtAuthGuard,
       ],
     };
   }
@@ -138,6 +146,11 @@ export class AuthModule {
           provide: AUTH_MODULE_OPTIONS,
           useFactory: options.useFactory,
           inject: options.inject || [],
+        },
+        {
+          provide: JWT_OPTIONS,
+          useFactory: (opts: AuthModuleOptions) => opts.jwt || {},
+          inject: [AUTH_MODULE_OPTIONS],
         },
         {
           provide: JWT_SERVICE,
@@ -168,6 +181,13 @@ export class AuthModule {
           provide: AuthGuard,
           useExisting: AUTH_GUARD,
         },
+        {
+          provide: JwtAuthGuard,
+          useFactory: (opts: AuthModuleOptions, jwtService: JwtService) => {
+            return new JwtAuthGuard({ jwtService, ...opts.guard });
+          },
+          inject: [AUTH_MODULE_OPTIONS, JWT_SERVICE],
+        },
       ],
       exports: [
         AUTH_MODULE_OPTIONS,
@@ -177,6 +197,7 @@ export class AuthModule {
         PasswordService, 
         AUTH_GUARD, 
         AuthGuard,
+        JwtAuthGuard,
       ],
     };
   }
