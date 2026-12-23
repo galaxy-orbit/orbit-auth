@@ -1,6 +1,6 @@
 {
   "name": "@galaxy-stack/orbit-auth",
-  "version": "0.1.11",
+  "version": "0.1.12",
   "description": "Authentication module for Orbit framework",
   "type": "module",
   "main": "./dist/index.js",
@@ -20,7 +20,7 @@
     "changeset": "changeset"
   },
   "dependencies": {
-    "@galaxy-stack/orbit-core": "^0.3.0"
+    "@galaxy-stack/orbit-core": "^0.4.0"
   },
   "devDependencies": {
     "jose": "^5.0.0",
@@ -38,7 +38,20 @@
       "optional": true
     }
   },
+  "keywords": [
+    "orbit",
+    "bun",
+    "auth",
+    "authentication",
+    "jwt",
+    "jose",
+    "password",
+    "nestjs-style"
+  ],
   "author": "Orbit Team",
+  "sideEffects": [
+    "./dist/index.js"
+  ],
   "license": "MIT",
   "publishConfig": {
     "access": "public"
